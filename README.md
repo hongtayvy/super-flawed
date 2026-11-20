@@ -2,7 +2,7 @@
 
 **Super Flawed** is a real-time multiplayer party game with a superhero skin. Every round a great superpower gets flipped, and everyone else races to sabotage it with the funniest possible flaw.
 
-**Play it:** https://superflawed.com (the server runs on Render's paid plan, so it stays awake).
+**Play it:** https://superflawed.com (the server runs on Render's free plan, so the first connection after idle can take a while to wake it).
 
 ## 🎮 How to play
 
