@@ -146,6 +146,26 @@ io.on('connection', (socket) => {
     return null;
   });
 
+  socket.on('voice-join', () => {
+    const ctx = identify(socket);
+    if (ctx) ctx.room.setVoice(ctx.playerId, true);
+  });
+
+  socket.on('voice-leave', () => {
+    const ctx = identify(socket);
+    if (ctx) ctx.room.setVoice(ctx.playerId, false);
+  });
+
+  // Connection setup messages (offers, answers, ICE candidates) between two players in voice.
+  socket.on('voice-signal', (payload) => {
+    const ctx = identify(socket);
+    const to = String(payload?.to ?? '');
+    const data = payload?.data;
+    if (!ctx || !to || typeof data !== 'object' || data === null) return;
+    if (JSON.stringify(data).length > 20_000) return;
+    ctx.room.relayVoice(ctx.playerId, to, data);
+  });
+
   socket.on('leave-room', () => {
     const ctx = identify(socket);
     if (!ctx) return;

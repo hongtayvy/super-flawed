@@ -1,8 +1,10 @@
 import { Trophy, Crown } from 'lucide-react';
 import { getAvatarColor } from '../../utils/avatar';
+import { useVoice } from '../../contexts/VoiceContext';
 import type { RoomState } from '../../types/game';
 
 const ScoreBoard = ({ state }: { state: RoomState }) => {
+  const { speaking } = useVoice();
   const judgeId = state.round?.judgeId;
   const sorted = [...state.players].sort((a, b) => b.score - a.score);
 
@@ -24,7 +26,7 @@ const ScoreBoard = ({ state }: { state: RoomState }) => {
             } ${player.connected ? '' : 'opacity-60'}`}
           >
             <div
-              className={`w-8 h-8 shrink-0 rounded-full border-2 border-ink flex items-center justify-center text-sm font-black ${getAvatarColor(player.avatar)}`}
+              className={`w-8 h-8 shrink-0 rounded-full border-2 border-ink flex items-center justify-center text-sm font-black ${getAvatarColor(player.avatar)} ${speaking[player.id] ? 'ring-4 ring-cobalt' : ''}`}
             >
               {player.name.charAt(0)}
             </div>
