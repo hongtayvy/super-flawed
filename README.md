@@ -2,6 +2,8 @@
 
 **Super Flawed** is a real-time multiplayer party game with a superhero skin. Every round a great superpower gets flipped, and everyone else races to sabotage it with the funniest possible flaw.
 
+*A Pongu Games production.*
+
 **Play it:** https://superflawed.com (the server runs on Render's paid plan, so it stays awake).
 
 ## 🎮 How to play
@@ -73,6 +75,10 @@ Twists are plain data in [`server/src/twists.ts`](server/src/twists.ts): an id, 
 - **Host handover:** if the host leaves, or stays disconnected past the grace period, the host role passes to the next human in join order (bots never host). When the last human leaves, the room is closed.
 - The host can set an optional **flaw timer** (off, 60s or 90s) in the lobby, in the **Settings** section.
 - **Mulligans:** also in Settings, the host can give everyone 0 to 3 swaps per round. A swap replaces one flaw in your hand with a fresh one (`mulligan` event) before you play. Not available to the judge, or on a round where the judge chooses the flaws.
+
+**Voice chat:** a **Join voice** button floats at the bottom right of every room. Audio goes directly between players (WebRTC), never through the game server; the server only tracks who is in voice (`voice-join`, `voice-leave`) and relays connection setup messages (`voice-signal`). Players in voice show a ring around their avatar while they talk, and can mute or leave from the same button. It uses free public STUN servers only, so a few strict networks (some school, work and mobile connections) may not connect without a TURN relay, which would be a paid add-on. Browsers only allow the microphone on HTTPS (or localhost).
+
+**Voice chat:** a **Join voice** button floats at the bottom right of every room. Audio goes directly between players (WebRTC), never through the game server; the server only tracks who is in voice (`voice-join`, `voice-leave`) and relays connection setup messages (`voice-signal`). Players in voice show a ring around their avatar while they talk, and can mute or leave from the same button. It uses free public STUN servers only, so a few strict networks (some school, work and mobile connections) may not connect without a TURN relay, which would be a paid add-on. Browsers only allow the microphone on HTTPS (or localhost).
 
 **Version stamp:** the landing page footer shows the site's version and commit plus the game server's (from `GET /version` on the server), so you can confirm a deploy finished. Bump `version` in both `package.json` files to release a new one.
 
@@ -159,6 +165,10 @@ All game state flows through the server. Actions are acknowledged with `{ ok, er
 | `pick-winner` | Judge → Server | Pick the winning flaw |
 | `set-mulligans` | Host → Server | Set how many swaps each player gets per round (0 to 3) |
 | `mulligan` | Player → Server | Swap one flaw in your hand for a fresh one |
+| `voice-join` / `voice-leave` | Player → Server | Join or leave the room's voice chat |
+| `voice-signal` | Player ↔ Server ↔ Player | WebRTC offers, answers and ICE candidates, relayed between two players in voice |
+| `voice-join` / `voice-leave` | Player → Server | Join or leave the room's voice chat |
+| `voice-signal` | Player ↔ Server ↔ Player | WebRTC offers, answers and ICE candidates, relayed between two players in voice |
 | `reveal-power` | Judge → Server | Flip the next power card after a Plot Twist |
 | `pick-target` | Judge or winner → Server | Make a twist's follow-up pick (Sidekick: the winner; Villain, Civilian Casualty: the judge) |
 | `play-again` | Host → Server | Return to the lobby after a game |

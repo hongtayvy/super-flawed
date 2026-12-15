@@ -23,6 +23,7 @@ export interface Player {
   connected: boolean;
   disconnectedAt: number | null;
   left: boolean; // explicitly left mid-game: skipped every round, never removed
+  inVoice: boolean; // has joined the room's voice chat
 }
 
 // What a client is allowed to see. Never includes other players' hands or
@@ -36,6 +37,7 @@ export interface PublicPlayer {
   isReady: boolean;
   score: number;
   connected: boolean;
+  inVoice: boolean;
 }
 
 export interface RoomState {

@@ -23,6 +23,7 @@ export interface PublicPlayer {
   isReady: boolean;
   score: number;
   connected: boolean;
+  inVoice: boolean;
 }
 
 export interface RoomState {

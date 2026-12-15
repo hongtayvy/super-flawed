@@ -136,6 +136,7 @@ export class Room {
       connected: false,
       disconnectedAt: null,
       left: false,
+      inVoice: false,
     };
     this.players.set(player.id, player);
     return player;
@@ -177,6 +178,7 @@ export class Room {
     if (!player) return;
     player.socketId = null;
     player.connected = false;
+    player.inVoice = false; // the voice link dies with the socket; the client rejoins
     player.disconnectedAt = Date.now();
     this.lastActivity = Date.now();
 
@@ -199,6 +201,7 @@ export class Room {
     } else {
       player.socketId = null;
       player.connected = false;
+      player.inVoice = false;
       player.left = true;
       player.disconnectedAt = Date.now() - config.reconnectGraceMs;
       this.checkBlockers();
@@ -264,6 +267,24 @@ export class Room {
     this.afterDeparture();
   }
 
+  // ---------- voice chat ----------
+  // Audio never touches the server: players connect to each other (WebRTC). The server only
+  // tracks who is in voice and relays the connection setup messages between two of them.
+
+  setVoice(playerId: string, inVoice: boolean) {
+    const p = this.players.get(playerId);
+    if (!p || p.isBot || p.inVoice === inVoice) return;
+    p.inVoice = inVoice;
+    this.broadcast();
+  }
+
+  relayVoice(fromId: string, toId: string, data: unknown) {
+    const from = this.players.get(fromId);
+    const to = this.players.get(toId);
+    if (!from?.inVoice || !to?.inVoice || !to.socketId) return;
+    this.io.to(to.socketId).emit('voice-signal', { from: fromId, data });
+  }
+
   // ---------- lobby ----------
 
   setReady(playerId: string, isReady: boolean) {
@@ -293,6 +314,7 @@ export class Room {
           connected: true,
           disconnectedAt: null,
           left: false,
+          inVoice: false,
         });
       }
     }
@@ -1172,6 +1194,7 @@ export class Room {
       isReady: p.isReady,
       score: p.score,
       connected: p.connected,
+      inVoice: p.inVoice,
     }));
 
     return {
